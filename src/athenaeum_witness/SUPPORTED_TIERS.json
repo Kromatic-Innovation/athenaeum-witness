@@ -1,0 +1,12 @@
+[
+  {
+    "platform": "macos",
+    "tier": "file",
+    "measurement": ".github/workflows/ci.yml#latency (macos-latest, scripts/measure_hook_latency.py)"
+  },
+  {
+    "platform": "linux",
+    "tier": "file",
+    "measurement": ".github/workflows/ci.yml#latency (ubuntu-latest, scripts/measure_hook_latency.py)"
+  }
+]

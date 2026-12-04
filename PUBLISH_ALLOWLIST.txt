@@ -1,0 +1,72 @@
+# PUBLISH_ALLOWLIST.txt
+#
+# STATUS: CLEARED 2026-12-04 by the maintainer.
+#
+# The explicit set of tracked files cleared for publication, one per line.
+# The maintainer read each file that had never been public and cleared it in
+# the publish gate, which also ran the extraction sweep against the packaged
+# artifact.
+#
+# A file that is not listed here is not published.
+.github/workflows/ci.yml    # cleared 2026-12-04
+.github/workflows/promote-main.yml    # cleared 2026-12-04
+.github/workflows/release.yml    # cleared 2026-12-04
+.gitignore    # cleared 2026-12-04
+CHANGELOG.md    # cleared 2026-12-04
+CODE_OF_CONDUCT.md    # cleared 2026-12-04
+CONTRIBUTING.md    # cleared 2026-12-04
+LICENSE    # cleared 2026-12-04
+PUBLISH_ALLOWLIST.txt    # cleared 2026-12-04
+README.md    # cleared 2026-12-04
+SECURITY.md    # cleared 2026-12-04
+docs/format.md    # cleared 2026-12-04
+pyproject.toml    # cleared 2026-12-04
+scripts/measure_hook_latency.py    # cleared 2026-12-04
+src/athenaeum_witness/SUPPORTED_TIERS.json    # cleared 2026-12-04
+src/athenaeum_witness/__init__.py    # cleared 2026-12-04
+src/athenaeum_witness/anchor.py    # cleared 2026-12-04
+src/athenaeum_witness/anchor_schedule.py    # cleared 2026-12-04
+src/athenaeum_witness/api.py    # cleared 2026-12-04
+src/athenaeum_witness/canon.py    # cleared 2026-12-04
+src/athenaeum_witness/cli.py    # cleared 2026-12-04
+src/athenaeum_witness/demo.py    # cleared 2026-12-04
+src/athenaeum_witness/harness/__init__.py    # cleared 2026-12-04
+src/athenaeum_witness/harness/claude_code.py    # cleared 2026-12-04
+src/athenaeum_witness/ledger.py    # cleared 2026-12-04
+src/athenaeum_witness/py.typed    # cleared 2026-12-04
+src/athenaeum_witness/secure_enclave.py    # cleared 2026-12-04
+src/athenaeum_witness/signing.py    # cleared 2026-12-04
+src/athenaeum_witness/statements.py    # cleared 2026-12-04
+src/athenaeum_witness/tpm.py    # cleared 2026-12-04
+src/athenaeum_witness/verify.py    # cleared 2026-12-04
+tests/__init__.py    # cleared 2026-12-04
+tests/conftest.py    # cleared 2026-12-04
+tests/env_contract.py    # cleared 2026-12-04
+tests/fixtures/__init__.py    # cleared 2026-12-04
+tests/fixtures/athenaeum_witness_anchor/block_explorer.json    # cleared 2026-12-04
+tests/fixtures/athenaeum_witness_append_only_guard.py    # cleared 2026-12-04
+tests/fixtures/stub_executable.py    # cleared 2026-12-04
+tests/test_athenaeum_witness_anchor.py    # cleared 2026-12-04
+tests/test_athenaeum_witness_anchor_schedule.py    # cleared 2026-12-04
+tests/test_athenaeum_witness_append_only_guard.py    # cleared 2026-12-04
+tests/test_athenaeum_witness_boundary.py    # cleared 2026-12-04
+tests/test_athenaeum_witness_canon.py    # cleared 2026-12-04
+tests/test_athenaeum_witness_cli.py    # cleared 2026-12-04
+tests/test_athenaeum_witness_demo.py    # cleared 2026-12-04
+tests/test_athenaeum_witness_harness_claude_code.py    # cleared 2026-12-04
+tests/test_athenaeum_witness_ledger.py    # cleared 2026-12-04
+tests/test_athenaeum_witness_os_keystore.py    # cleared 2026-12-04
+tests/test_athenaeum_witness_public_api.py    # cleared 2026-12-04
+tests/test_athenaeum_witness_publish_allowlist.py    # cleared 2026-12-04
+tests/test_athenaeum_witness_real_hardware.py    # cleared 2026-12-04
+tests/test_athenaeum_witness_secure_enclave.py    # cleared 2026-12-04
+tests/test_athenaeum_witness_signing.py    # cleared 2026-12-04
+tests/test_athenaeum_witness_statements.py    # cleared 2026-12-04
+tests/test_athenaeum_witness_tiers.py    # cleared 2026-12-04
+tests/test_athenaeum_witness_tpm.py    # cleared 2026-12-04
+tests/test_athenaeum_witness_verify.py    # cleared 2026-12-04
+tests/test_athenaeum_witness_verify_line.py    # cleared 2026-12-04
+tests/test_athenaeum_witness_version.py    # cleared 2026-12-04
+tools/athenaeum-witness-se/Package.swift    # cleared 2026-12-04
+tools/athenaeum-witness-se/README.md    # cleared 2026-12-04
+tools/athenaeum-witness-se/Sources/athenaeum-witness-se/main.swift    # cleared 2026-12-04
