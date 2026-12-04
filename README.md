@@ -75,6 +75,11 @@ pip install --pre 'athenaeum-witness[anchor]'      # + OpenTimestamps anchoring
 published: without it pip skips pre-releases and finds nothing to install.
 Drop it once a final release is out.
 
+If pip reports "Could not find a version that satisfies the requirement" and
+mentions `Requires-Python >=3.13`, your default `python3` is older. Install
+with a 3.13 or later interpreter explicitly, for example
+`python3.13 -m venv .venv && .venv/bin/pip install --pre athenaeum-witness`.
+
 Python 3.13 or later. `cryptography` is a runtime dependency: the hook signs
 every line. OpenTimestamps is optional and imported lazily; a missing one
 degrades to a `failed` anchor, never to a blocked hook. If `cryptography` is
