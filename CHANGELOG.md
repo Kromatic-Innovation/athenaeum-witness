@@ -7,9 +7,10 @@ may change flags, on-disk formats and import paths.
 
 ## [Unreleased]
 
-## [0.2.0rc1] - 2026-11-29
+## [0.2.0] - 2026-12-06
 
-First release candidate of the first public release.
+First public release. It ships the API of the `0.2.0rc1` release candidate
+unchanged.
 
 ### Added
 
