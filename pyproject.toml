@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "athenaeum-witness"
-version = "0.2.0rc1"
+version = "0.2.0"
 description = "A tamper-evident, hash-chained ledger that witnesses the prompts an LLM harness receives"
 readme = "README.md"
 license = "Apache-2.0"

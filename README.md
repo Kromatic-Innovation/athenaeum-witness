@@ -67,18 +67,14 @@ human identity".
 ## Install
 
 ```sh
-pip install --pre athenaeum-witness                # ledger, signing (cryptography), verify, status, local-clock anchors
-pip install --pre 'athenaeum-witness[anchor]'      # + OpenTimestamps anchoring
+pip install athenaeum-witness                # ledger, signing (cryptography), verify, status, local-clock anchors
+pip install 'athenaeum-witness[anchor]'      # + OpenTimestamps anchoring
 ```
-
-`--pre` is needed while only release candidates (such as `0.2.0rc1`) are
-published: without it pip skips pre-releases and finds nothing to install.
-Drop it once a final release is out.
 
 If pip reports "Could not find a version that satisfies the requirement" and
 mentions `Requires-Python >=3.13`, your default `python3` is older. Install
 with a 3.13 or later interpreter explicitly, for example
-`python3.13 -m venv .venv && .venv/bin/pip install --pre athenaeum-witness`.
+`python3.13 -m venv .venv && .venv/bin/pip install athenaeum-witness`.
 
 Python 3.13 or later. `cryptography` is a runtime dependency: the hook signs
 every line. OpenTimestamps is optional and imported lazily; a missing one
