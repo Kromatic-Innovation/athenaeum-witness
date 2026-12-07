@@ -7,6 +7,11 @@ may change flags, on-disk formats and import paths.
 
 ## [Unreleased]
 
+### Changed
+
+- CI runs on merge-queue batches (`merge_group`), so `develop` can require a
+  merge queue. `CI Required` treats a job skipped by an event guard as passing.
+
 ## [0.2.0] - 2026-12-06
 
 First public release. It ships the API of the `0.2.0rc1` release candidate
