@@ -7,6 +7,12 @@ name: CI
 # and promote-main.yml key on. Add any new required job to its `needs:`.
 # `workflow_dispatch` is required: promote-main.yml dispatches this workflow
 # to produce `CI Required` evidence on a promoted SHA.
+# `merge_group` is required: a merge queue on `develop` waits for `CI Required`
+# on its test batch, and a required check that never runs there times out every
+# queued PR. No job reads pull-request-only context (`github.head_ref`,
+# `github.event.pull_request.*`, a diff against `github.base_ref`); keep it that
+# way or guard the step with `if: github.event_name != 'merge_group'`.
+# tests/test_athenaeum_witness_ci_merge_group.py checks both.
 
 on:
   pull_request:
@@ -14,10 +20,14 @@ on:
   push:
     branches: [develop, main]
   workflow_dispatch:
+  merge_group:
+    types: [checks_requested]
 
 permissions:
   contents: read
 
+# Keyed on `github.ref`, which is unique per merge-queue batch
+# (`gh-readonly-queue/develop/pr-N-<sha>`), so batches never cancel each other.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -186,9 +196,12 @@ jobs:
           RESULTS: ${{ toJSON(needs) }}
         run: |
           echo "$RESULTS"
-          failed=$(echo "$RESULTS" | python3 -c 'import json,sys; print(" ".join(k for k,v in json.load(sys.stdin).items() if v["result"] != "success"))')
+          # `skipped` passes: a job guarded off an event (for example
+          # `if: github.event_name != 'merge_group'`) did not fail. Nothing in
+          # `needs:` depends on another job, so a skip cannot hide a failure.
+          failed=$(echo "$RESULTS" | python3 -c 'import json,sys; print(" ".join(k for k,v in json.load(sys.stdin).items() if v["result"] not in ("success", "skipped")))')
           if [ -n "$failed" ]; then
             echo "::error::Required job(s) did not succeed: $failed"
             exit 1
           fi
-          echo "All required jobs succeeded."
+          echo "All required jobs succeeded or were skipped by a guard."

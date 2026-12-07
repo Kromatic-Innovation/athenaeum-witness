@@ -51,6 +51,7 @@ tests/test_athenaeum_witness_anchor_schedule.py    # cleared 2026-12-04
 tests/test_athenaeum_witness_append_only_guard.py    # cleared 2026-12-04
 tests/test_athenaeum_witness_boundary.py    # cleared 2026-12-04
 tests/test_athenaeum_witness_canon.py    # cleared 2026-12-04
+tests/test_athenaeum_witness_ci_merge_group.py    # added 2026-12-07 (CI test, athenaeum-witness#8)
 tests/test_athenaeum_witness_cli.py    # cleared 2026-12-04
 tests/test_athenaeum_witness_demo.py    # cleared 2026-12-04
 tests/test_athenaeum_witness_harness_claude_code.py    # cleared 2026-12-04
