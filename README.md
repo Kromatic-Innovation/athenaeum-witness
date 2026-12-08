@@ -295,9 +295,15 @@ the hook then reads the recorded choice. Any other
   or signing times out, the line is written unsigned with `key.error` set, and
   one warning goes to stderr at most once a day (stamp file
   `<config>/athenaeum-witness/warn-stamp`).
-- **Cost.** Signing adds a few milliseconds to a hook run on top of the
-  unsigned path; CI gates the median added latency at 15 ms
-  (`scripts/measure_hook_latency.py`; Windows is not measured).
+- **Cost.** Signing adds about 7 to 15 ms to a hook run on `macos-latest` and
+  about 13 ms on `ubuntu-latest`: the median of 120 paired signed and unsigned
+  runs per CI job, measured on GitHub-hosted runners on 2026-12-08 (eight
+  macOS jobs, one Linux job). Nearly all of it is loading `cryptography`, so it
+  grows and shrinks with the machine's speed. It has not been measured on
+  Windows or on a physical machine. CI (`scripts/measure_hook_latency.py`)
+  fails if signing costs more than 10 ms beyond loading `cryptography`, or if
+  the median added time exceeds 40 ms, and checks that a hook made 20 ms
+  slower fails that gate.
 
 #### The `os-keystore` tier
 
@@ -355,8 +361,10 @@ so the hook issues session certificates with it. The certificate's
 `hardware`. Hardware certificates are P-256 with low-S DER signatures.
 
 `src/athenaeum_witness/SUPPORTED_TIERS.json` lists the `{platform, tier,
-measurement}` pairs that have a recorded run on real hardware; it starts with
-the file tier on macOS and Linux. `keygen --tier` refuses any pair not listed,
+measurement}` entries that have a recorded run; each `measurement` names that
+run. It starts with the file tier on macOS and Linux, and both entries cite
+the CI `latency` job, which runs on GitHub-hosted virtual machines, not on a
+user's physical machine. `keygen --tier` refuses any pair not listed,
 naming the missing record. `ATHENAEUM_WITNESS_ALLOW_UNVERIFIED_TIER=1` exists only
 to perform those runs; `status` shows it when set.
 

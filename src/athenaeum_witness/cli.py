@@ -97,7 +97,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Device-key tier the hook signs session certificates with: file, "
         "keychain (OS keystore) or hardware (macOS Secure Enclave, Windows TPM; "
         "Linux TPM is always refused). Refused for a platform/tier pair with no "
-        "recorded real-hardware run in SUPPORTED_TIERS.json unless "
+        "recorded run in SUPPORTED_TIERS.json unless "
         "ATHENAEUM_WITNESS_ALLOW_UNVERIFIED_TIER=1. Replaces --provider.",
     )
     keygen.add_argument(
@@ -368,7 +368,7 @@ def _tier_status() -> dict[str, Any]:
         out["allow_unverified_tier"] = True
         print(
             f"athenaeum-witness: {signing.ALLOW_UNVERIFIED_TIER_ENV}=1 is set: "
-            "platform/tier pairs without a recorded real-hardware run are allowed",
+            "platform/tier pairs without a recorded run are allowed",
             file=sys.stderr,
         )
     if cfg and cfg.get("provider") == "secure-enclave":

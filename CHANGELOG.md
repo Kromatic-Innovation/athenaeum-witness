@@ -7,11 +7,6 @@ may change flags, on-disk formats and import paths.
 
 ## [Unreleased]
 
-### Changed
-
-- CI runs on merge-queue batches (`merge_group`), so `develop` can require a
-  merge queue. `CI Required` treats a job skipped by an event guard as passing.
-
 ## [0.2.0] - 2026-12-06
 
 First public release. It ships the API of the `0.2.0rc1` release candidate
@@ -46,12 +41,17 @@ unchanged.
   certifies a per-session key in a `session-cert` line; each later line is
   signed by the session key and embeds the certificate. A failure writes the
   line unsigned with `key.error`. `ATHENAEUM_WITNESS_KEY_PROVIDER=none` turns
-  signing off. `scripts/measure_hook_latency.py` and a CI `latency` job gate the
-  median added latency at 15 ms.
+  signing off. Signing adds about 7 to 15 ms per prompt on `macos-latest` and
+  about 13 ms on `ubuntu-latest` GitHub-hosted CI runners (measured
+  2026-12-08), nearly all of it loading `cryptography`.
+  `scripts/measure_hook_latency.py` and a CI `latency` job fail if signing
+  costs more than 10 ms beyond loading `cryptography` or adds more than 40 ms
+  in all, and check that a hook made 20 ms slower fails that gate.
 - **Key tiers.** `keygen --tier file|keychain|hardware` (`software-file`,
   `os-keystore`, `hardware-nonexportable`: macOS Secure Enclave helper, TPM).
-  `SUPPORTED_TIERS.json` lists the platform/tier pairs with a recorded
-  real-hardware run (file tier on macOS and Linux only); `keygen` refuses other
+  `SUPPORTED_TIERS.json` lists the platform/tier pairs with a recorded run
+  (file tier on macOS and Linux only, both recorded by CI jobs on GitHub-hosted
+  runners, not on physical machines); `keygen` refuses other
   pairs unless `ATHENAEUM_WITNESS_ALLOW_UNVERIFIED_TIER=1`, which `status`
   shows. The Linux TPM tier is always refused. The macOS Secure Enclave tier is
   an untested beta for experimental use only. Hardware certificates are P-256
@@ -85,4 +85,6 @@ unchanged.
   `import athenaeum_witness` imports no submodule.
 - **Platforms.** CI runs the test suite on Linux, macOS and Windows and builds
   the Secure Enclave helper (unsigned) on macOS. Real-hardware tests are opt-in
-  (`ATHENAEUM_WITNESS_REAL_HARDWARE_TESTS=1`).
+  (`ATHENAEUM_WITNESS_REAL_HARDWARE_TESTS=1`). CI also runs on merge-queue
+  batches (`merge_group`), so `develop` can require a merge queue;
+  `CI Required` treats a job skipped by an event guard as passing.

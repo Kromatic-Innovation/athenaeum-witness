@@ -86,9 +86,12 @@ jobs:
       - name: Run tests
         run: pytest -q
 
-  # What signing adds to one hook run: median of a signed run minus median of
-  # an unsigned run, fresh interpreters, interleaved. Gated at 15 ms; p95 is
-  # printed, not gated. Windows is not measured (the script says so).
+  # What signing adds to one hook run, fresh interpreters, interleaved. The
+  # gate limits signing's cost beyond loading `cryptography` (machine speed
+  # cancels out) and, as a backstop, the whole added median. The second step
+  # injects a 20 ms delay and requires the gate to fail, so a gate that can no
+  # longer see a slower hook fails CI. Windows is not measured (the script says
+  # so). Limits and the measurements behind them: athenaeum-witness#14.
   latency:
     name: Hook latency (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
@@ -111,7 +114,10 @@ jobs:
           pip install -e .
 
       - name: Measure signed vs unsigned hook latency
-        run: python scripts/measure_hook_latency.py --max-median-ms 15
+        run: python scripts/measure_hook_latency.py --max-overhead-ms 10 --max-median-ms 40
+
+      - name: Check the gate fails a hook made 20 ms slower
+        run: python scripts/measure_hook_latency.py --max-overhead-ms 10 --max-median-ms 40 --inject-delay-ms 20 --expect-fail
 
   build:
     name: Build sdist + wheel

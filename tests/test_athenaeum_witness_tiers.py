@@ -154,7 +154,7 @@ class TestKeygenKeychain:
         assert cli.main(["keygen", "--tier", "keychain"]) == 0
         out = capsys.readouterr()
         assert json.loads(out.out)["tier"] == "keychain"
-        assert "no recorded real-hardware run" in out.err
+        assert "no recorded run in SUPPORTED_TIERS.json" in out.err
         cfg = signing.read_tier_config(signing.athenaeum_witness_config_dir())
         assert cfg and cfg["tier"] == "keychain" and cfg["provider"] == "os-keystore"
         assert backend.secret is not None

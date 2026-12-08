@@ -55,6 +55,7 @@ tests/test_athenaeum_witness_ci_merge_group.py    # added 2026-12-07 (CI test, a
 tests/test_athenaeum_witness_cli.py    # cleared 2026-12-04
 tests/test_athenaeum_witness_demo.py    # cleared 2026-12-04
 tests/test_athenaeum_witness_harness_claude_code.py    # cleared 2026-12-04
+tests/test_athenaeum_witness_hook_latency_gate.py    # added 2026-12-08 (latency gate test, athenaeum-witness#14)
 tests/test_athenaeum_witness_ledger.py    # cleared 2026-12-04
 tests/test_athenaeum_witness_os_keystore.py    # cleared 2026-12-04
 tests/test_athenaeum_witness_public_api.py    # cleared 2026-12-04
