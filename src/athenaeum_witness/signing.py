@@ -1392,7 +1392,8 @@ def current_platform() -> str:
 
 def load_supported_tiers() -> list[dict[str, str]]:
     """The entries of ``SUPPORTED_TIERS.json``: ``{platform, tier, measurement}``,
-    each a pair with a recorded run on real hardware."""
+    each a pair with a recorded run, which ``measurement`` names. The shipped
+    entries cite CI jobs on GitHub-hosted runners, not physical machines."""
     import json
     from importlib import resources
 
@@ -1430,11 +1431,11 @@ def check_tier(
         )
     if allowed:
         return (
-            f"tier {tier!r} on {platform} has no recorded real-hardware run in "
+            f"tier {tier!r} on {platform} has no recorded run in "
             f"SUPPORTED_TIERS.json; proceeding because {ALLOW_UNVERIFIED_TIER_ENV}=1"
         )
     raise TierRefused(
-        f"tier {tier!r} on {platform} has no recorded real-hardware run in "
+        f"tier {tier!r} on {platform} has no recorded run in "
         f"SUPPORTED_TIERS.json (missing record: platform={platform}, tier={tier}). "
         f"{ALLOW_UNVERIFIED_TIER_ENV}=1 exists only to perform that run."
     )
