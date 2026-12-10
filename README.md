@@ -75,6 +75,11 @@ If pip reports "Could not find a version that satisfies the requirement" and
 mentions `Requires-Python >=3.13`, your default `python3` is older. Install
 with a 3.13 or later interpreter explicitly, for example
 `python3.13 -m venv .venv && .venv/bin/pip install athenaeum-witness`.
+If you install this way, the command is `.venv/bin/athenaeum-witness`. Use its
+absolute path wherever this README says `athenaeum-witness`, including all
+three hook commands in `settings.json`: Claude Code runs hook commands without
+activating the virtual environment, so a plain `athenaeum-witness` is not found
+and nothing is recorded.
 
 Python 3.13 or later. `cryptography` is a runtime dependency: the hook signs
 every line. OpenTimestamps is optional and imported lazily; a missing one

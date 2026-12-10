@@ -7,10 +7,25 @@ may change flags, on-disk formats and import paths.
 
 ## [Unreleased]
 
-## [0.2.0] - 2026-12-06
+## [0.2.0] - 2026-12-10
 
 First public release. It ships the API of the `0.2.0rc1` release candidate
 unchanged.
+
+Changes since `0.2.0rc1`:
+
+- The README install section no longer needs `--pre`, explains the
+  `Requires-Python >=3.13` error on an older default interpreter, and says that
+  a virtual-environment install needs the absolute path to
+  `.venv/bin/athenaeum-witness` in all three hook commands.
+- The CI latency gate now limits signing's cost beyond loading `cryptography`
+  (10 ms, with a 40 ms backstop on the whole added median, over 120 rounds)
+  instead of a fixed 15 ms median, and checks that a deliberately slowed hook
+  fails it. The README and this entry state the measured latency figures.
+- Tier wording in the README, `keygen --help`, `status` and the tier-refusal
+  messages no longer says `SUPPORTED_TIERS.json` records real-hardware runs:
+  its entries cite CI jobs on GitHub-hosted runners.
+- CI also runs on merge-queue batches (`merge_group`).
 
 ### Added
 
