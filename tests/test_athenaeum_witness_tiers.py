@@ -95,7 +95,7 @@ def platform(monkeypatch: pytest.MonkeyPatch) -> Any:
 
 
 class TestSupportedTiers:
-    def test_ships_in_the_package_and_starts_with_file_tier_only(self) -> None:
+    def test_ships_in_the_package_with_the_recorded_pairs(self) -> None:
         text = (
             resources.files("athenaeum_witness")
             .joinpath("SUPPORTED_TIERS.json")
@@ -105,6 +105,8 @@ class TestSupportedTiers:
         assert {(e["platform"], e["tier"]) for e in entries} == {
             ("macos", "file"),
             ("linux", "file"),
+            ("macos", "keychain"),
+            ("linux", "keychain"),
         }
 
     def test_every_entry_has_a_measurement_reference(self) -> None:
@@ -138,16 +140,16 @@ class TestKeygenKeychain:
     def test_refused_when_unlisted(
         self, platform: Any, capsys: pytest.CaptureFixture[str]
     ) -> None:
-        platform("linux")
+        platform("windows")
         assert cli.main(["keygen", "--tier", "keychain"]) == 1
         err = capsys.readouterr().err
-        assert "SUPPORTED_TIERS.json" in err and "platform=linux, tier=keychain" in err
+        assert "SUPPORTED_TIERS.json" in err and "platform=windows, tier=keychain" in err
         assert signing.read_tier_config(signing.athenaeum_witness_config_dir()) is None
 
     def test_override_proceeds_with_mocked_backend(
         self, platform: Any, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
     ) -> None:
-        platform("linux")
+        platform("windows")
         monkeypatch.setenv(OVERRIDE, "1")
         backend = MemoryBackend()
         monkeypatch.setattr(signing, "resolve_keystore_backend", lambda *a, **k: backend)
@@ -158,6 +160,21 @@ class TestKeygenKeychain:
         cfg = signing.read_tier_config(signing.athenaeum_witness_config_dir())
         assert cfg and cfg["tier"] == "keychain" and cfg["provider"] == "os-keystore"
         assert backend.secret is not None
+
+    @pytest.mark.parametrize("name", ["macos", "linux"])
+    def test_listed_keychain_needs_no_override(
+        self,
+        name: str,
+        platform: Any,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        platform(name)
+        monkeypatch.delenv(OVERRIDE, raising=False)
+        backend = MemoryBackend()
+        monkeypatch.setattr(signing, "resolve_keystore_backend", lambda *a, **k: backend)
+        assert cli.main(["keygen", "--tier", "keychain"]) == 0
+        assert "no recorded run" not in capsys.readouterr().err
 
     def test_file_tier_listed_needs_no_override(self, platform: Any) -> None:
         platform("linux")

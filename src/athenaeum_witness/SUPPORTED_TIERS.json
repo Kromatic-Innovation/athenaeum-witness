@@ -8,5 +8,15 @@
     "platform": "linux",
     "tier": "file",
     "measurement": ".github/workflows/ci.yml#latency (ubuntu-latest, scripts/measure_hook_latency.py)"
+  },
+  {
+    "platform": "macos",
+    "tier": "keychain",
+    "measurement": "docs/measurements/macos-keychain.md#result (physical Mac, macOS 26, Apple silicon)"
+  },
+  {
+    "platform": "linux",
+    "tier": "keychain",
+    "measurement": "docs/measurements/linux-keychain-secret-service-container.md#result (container: Debian 13, gnome-keyring 48)"
   }
 ]

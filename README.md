@@ -331,6 +331,10 @@ signed. Changing that needs a hardware tier, not this one.
 | Linux | `secret-tool store` / `lookup` | Secret Service item; the secret is read from stdin |
 | Windows | `CryptProtectData` / `CryptUnprotectData` via `ctypes` | a protected blob, mode 0600, written atomically |
 
+The macOS and Linux rows have a recorded run (Linux in a container); Windows
+DPAPI does not, so `keygen --tier keychain` refuses it on Windows (see
+"Choosing a tier").
+
 Make it the hook's device key with `athenaeum-witness keygen --tier keychain`
 (see "Choosing a tier" below: the tier gate applies). Like the file tier, it refuses to replace an existing key without `--force`,
 because replacing a signing key makes every line it ever signed permanently
@@ -367,10 +371,22 @@ so the hook issues session certificates with it. The certificate's
 
 `src/athenaeum_witness/SUPPORTED_TIERS.json` lists the `{platform, tier,
 measurement}` entries that have a recorded run; each `measurement` names that
-run. It starts with the file tier on macOS and Linux, and both entries cite
-the CI `latency` job, which runs on GitHub-hosted virtual machines, not on a
-user's physical machine. `keygen --tier` refuses any pair not listed,
-naming the missing record. `ATHENAEUM_WITNESS_ALLOW_UNVERIFIED_TIER=1` exists only
+run and where it ran. `keygen --tier` refuses any pair not listed, naming the
+missing record.
+
+| Platform | Tier | Status | Recorded run |
+|---|---|---|---|
+| macOS | `file` | Listed | CI `latency` job on GitHub-hosted `macos-latest` virtual machines |
+| Linux | `file` | Listed | CI `latency` job on GitHub-hosted `ubuntu-latest` virtual machines |
+| macOS | `keychain` (Keychain) | Listed | A physical Mac (macOS 26, Apple silicon): [`docs/measurements/macos-keychain.md`](docs/measurements/macos-keychain.md) |
+| Linux | `keychain` (Secret Service) | Listed | **A container, not a physical machine**: Debian 13 with `gnome-keyring` 48 on a D-Bus session: [`docs/measurements/linux-keychain-secret-service-container.md`](docs/measurements/linux-keychain-secret-service-container.md). A desktop session (a keyring locked at login, KWallet) was not run. |
+| Windows | `file` | Not listed | No recorded run |
+| Windows | `keychain` (DPAPI) | Not listed | No recorded run: no Windows machine was available for one |
+| Windows | `hardware` (TPM through CNG) | Not listed | No recorded run: no Windows machine was available for one |
+| macOS | `hardware` (Secure Enclave) | Never listed in this release | Untested beta, see "Hardware tiers" |
+| Linux | `hardware` (TPM) | Always refused | See "Hardware tiers" |
+
+A keychain-tier run is recorded with `scripts/measure_keychain_tier.py`. `ATHENAEUM_WITNESS_ALLOW_UNVERIFIED_TIER=1` exists only
 to perform those runs; `status` shows it when set.
 
 **Hardware certificate timing.** If you register
@@ -385,7 +401,7 @@ issuance is started so a later prompt finds the certificate.
 | Tier | Shell as the user | Stolen powered-off machine | Copy of the home directory |
 |---|---|---|---|
 | `file` | Not protected: both keys are readable files. | Not protected by athenaeum-witness. | Not protected: the copy contains the keys. |
-| `keychain` (macOS via `security`; Linux Secret Service; Windows DPAPI) | Not protected: the seed comes back to Python, so any same-account process can read it. | Protected at rest, only against someone without the login password. | Protected at rest, only against someone without the login password. |
+| `keychain` (macOS via `security`; Linux Secret Service; Windows DPAPI, unlisted until a run is recorded) | Not protected: the seed comes back to Python, so any same-account process can read it. | Protected at rest, only against someone without the login password. | Protected at rest, only against someone without the login password. |
 | `hardware`, Windows TPM (unlisted until a run is recorded) | A process can ask the key to sign; it cannot copy the key. | The key stays in the TPM; no further claim. | The key is not in the copy. |
 | `hardware`, macOS Secure Enclave (untested beta, experimental use only) | No security claim. | No security claim. | No security claim. |
 | `hardware`, Linux TPM | Refused. | Refused. | Refused. |

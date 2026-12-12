@@ -20,8 +20,11 @@ PUBLISH_ALLOWLIST.txt    # cleared 2026-12-04
 README.md    # cleared 2026-12-04
 SECURITY.md    # cleared 2026-12-04
 docs/format.md    # cleared 2026-12-04
+docs/measurements/linux-keychain-secret-service-container.md    # added 2026-12-12 (keychain-tier run, athenaeum-witness#4)
+docs/measurements/macos-keychain.md    # added 2026-12-12 (keychain-tier run, athenaeum-witness#4)
 pyproject.toml    # cleared 2026-12-04
 scripts/measure_hook_latency.py    # cleared 2026-12-04
+scripts/measure_keychain_tier.py    # added 2026-12-12 (keychain-tier run, athenaeum-witness#4)
 src/athenaeum_witness/SUPPORTED_TIERS.json    # cleared 2026-12-04
 src/athenaeum_witness/__init__.py    # cleared 2026-12-04
 src/athenaeum_witness/anchor.py    # cleared 2026-12-04
