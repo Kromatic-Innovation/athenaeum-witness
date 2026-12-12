@@ -19,6 +19,17 @@ may change flags, on-disk formats and import paths.
 - The README's "Choosing a tier" section lists every platform and tier pair
   with its status and where its run was recorded.
 
+### Fixed
+
+- The CI check that a slowed hook fails the latency gate no longer passes it by
+  chance. On `ubuntu-latest` a hook made 20 ms slower once measured 9.7 ms of
+  overhead against the 10 ms limit, because the median of (signed - unsigned)
+  can move by about 10 ms on a noisy runner. The check now injects 30 ms,
+  times the slowed hook in the same rounds as the unchanged one, and requires
+  the overhead limit itself to fail and the slowed run to show at least 75% of
+  the injected delay. The gate's limits (10 ms overhead, 40 ms backstop) are
+  unchanged.
+
 ## [0.2.0] - 2026-12-10
 
 First public release. It ships the API of the `0.2.0rc1` release candidate

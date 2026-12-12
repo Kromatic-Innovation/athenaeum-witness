@@ -17,6 +17,8 @@ from types import ModuleType
 
 import pytest
 
+from athenaeum_witness.ledger import clear_append_only_protection_under
+
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "measure_hook_latency.py"
 CI = ROOT / ".github" / "workflows" / "ci.yml"
@@ -99,11 +101,68 @@ def test_real_run_with_injected_delay_fails_the_gate(capsys: pytest.CaptureFixtu
     assert gate.main(args) == 1
     out = capsys.readouterr().out
     assert "FAIL: signing overhead beyond loading cryptography" in out
+    assert "the gate below is for the slowed hook" in out
     assert gate.main([*args, "--expect-fail"]) == 0
+    assert "gate failed as expected" in capsys.readouterr().out
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="the script does not measure Windows")
+def test_real_run_without_injection_has_no_slowed_run(tmp_path: Path) -> None:
+    try:
+        samples = gate.measure(2, 0, 0, tmp_path)
+    finally:
+        clear_append_only_protection_under(tmp_path)
+    assert len(samples.signed) == 2
+    assert samples.slowed == []
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="the script does not measure Windows")
+def test_real_run_times_the_slowed_hook_next_to_the_signed_one(tmp_path: Path) -> None:
+    try:
+        samples = gate.measure(3, 1, 40, tmp_path)
+    finally:
+        clear_append_only_protection_under(tmp_path)
+    assert len(samples.slowed) == len(samples.signed) == 3
+    gated = samples.with_slowed_hook()
+    assert gated.signed is samples.slowed
+    assert gated.unsigned is samples.unsigned
+    # The busy-wait lands in the slowed run only (athenaeum-witness#19).
+    injected = [s - n for s, n in zip(samples.slowed, samples.signed, strict=True)]
+    assert sorted(injected)[1] >= 30
+
+
+def _verdict(**kw: object) -> object:
+    base = {"added": 33.0, "dependency": 13.5, "overhead": 19.5, "ok": False}
+    base.update(kw)
+    overhead_reason = ["signing overhead beyond loading cryptography"]
+    base.setdefault("reasons", [] if base["ok"] else overhead_reason)
+    return gate.Verdict(**base)
+
+
+def test_self_check_accepts_a_slowed_hook_the_overhead_limit_fails() -> None:
+    assert gate.check_slowed(_verdict(), injected=29.6, delay_ms=30) == []
+
+
+def test_self_check_rejects_a_slowed_hook_the_gate_passes() -> None:
+    # The #19 flake: overhead 9.7 ms, just under the limit.
+    problems = gate.check_slowed(_verdict(ok=True, overhead=9.7), injected=20.4, delay_ms=20)
+    assert problems == ["the gate passed the slowed hook"]
+
+
+def test_self_check_rejects_a_failure_from_the_backstop_alone() -> None:
+    verdict = _verdict(overhead=2.0, reasons=["median added 55.0 ms > 40 ms"])
+    problems = gate.check_slowed(verdict, injected=30.1, delay_ms=30)
+    assert problems == ["only the backstop failed; the overhead limit passed the slowed hook"]
+
+
+def test_self_check_rejects_an_injection_that_did_not_land() -> None:
+    problems = gate.check_slowed(_verdict(), injected=10.0, delay_ms=30)
+    assert len(problems) == 1
+    assert "less than 75% of the 30 ms injected" in problems[0]
 
 
 def test_ci_runs_the_gate_and_its_sensitivity_check() -> None:
     text = CI.read_text(encoding="utf-8")
     gate_step = "python scripts/measure_hook_latency.py --max-overhead-ms 10 --max-median-ms 40\n"
     assert gate_step in text
-    assert "--inject-delay-ms 20 --expect-fail" in text
+    assert "--inject-delay-ms 30 --expect-fail" in text
