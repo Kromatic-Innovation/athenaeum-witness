@@ -307,8 +307,11 @@ the hook then reads the recorded choice. Any other
   grows and shrinks with the machine's speed. It has not been measured on
   Windows or on a physical machine. CI (`scripts/measure_hook_latency.py`)
   fails if signing costs more than 10 ms beyond loading `cryptography`, or if
-  the median added time exceeds 40 ms, and checks that a hook made 20 ms
-  slower fails that gate.
+  the median added time exceeds 40 ms, and checks that a hook made 30 ms
+  slower fails the 10 ms limit. That check times the slowed hook in the same
+  rounds as the unchanged one and confirms the delay showed up there. It
+  injects 30 ms rather than 20 ms because on a noisy runner the overhead
+  figure has moved by about 10 ms between jobs (athenaeum-witness#19).
 
 #### The `os-keystore` tier
 

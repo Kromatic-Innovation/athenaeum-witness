@@ -28,10 +28,16 @@ So the gate has two limits:
 - ``--max-median-ms``: *added* itself, a backstop that also catches a slower
   ``cryptography``. Set well above what slow CI runners measure.
 
-Exits 1 when either is exceeded. ``--inject-delay-ms`` makes every signed run
-busy-wait that long first; it exists to show the gate fails a slower hook, and
-``--expect-fail`` inverts the exit status for that check. Not measured on
-Windows.
+Exits 1 when either is exceeded. ``--inject-delay-ms`` adds a fifth run to
+each round, directly after the signed run: the signed hook busy-waiting that
+long first. The gate is applied to it in place of the signed run; it exists to
+show the gate fails a slower hook. ``--expect-fail`` inverts the exit status
+for that check, and also requires that the overhead limit is one of the limits
+exceeded and that the slowed run measured at least 75% of the injected delay
+over the signed run of the same round. CI injects 30 ms: on a noisy runner the median of (signed -
+unsigned) has moved by about 10 ms between jobs (athenaeum-witness#19), so a
+20 ms injection cleared the 10 ms limit by too little to fail every time. Not
+measured on Windows.
 
     python scripts/measure_hook_latency.py [--runs 120] [--max-overhead-ms 10]
         [--max-median-ms 40] [--inject-delay-ms 0 [--expect-fail]]
@@ -47,7 +53,7 @@ import subprocess
 import sys
 import tempfile
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 _HOOK = (
@@ -108,12 +114,19 @@ def _run_once(root: Path, provider: str | None, delay_ms: float = 0.0) -> float:
 
 @dataclass(frozen=True)
 class Samples:
-    """One timed value per round for each of the four runs."""
+    """One timed value per round for each of the four runs, plus the signed
+    run with the injected delay when one was asked for."""
 
     unsigned: list[float]
     signed: list[float]
     bare: list[float]
     dependency: list[float]
+    slowed: list[float] = field(default_factory=list)
+
+    def with_slowed_hook(self) -> Samples:
+        """The samples the gate sees for the slowed hook: the slowed run in
+        place of the signed one."""
+        return Samples(self.unsigned, self.slowed, self.bare, self.dependency)
 
 
 @dataclass(frozen=True)
@@ -151,22 +164,42 @@ def evaluate(samples: Samples, *, max_overhead_ms: float, max_median_ms: float) 
     return Verdict(added, dependency, overhead, not reasons, reasons)
 
 
+def check_slowed(verdict: Verdict, injected: float, delay_ms: float) -> list[str]:
+    """Why the gate's run on the slowed hook does not show the gate works; empty
+    when it does. *verdict* is the gate applied to the slowed hook, *injected*
+    the median of (slowed - signed) within each round. Pure, so the self-check
+    is testable without timing anything."""
+    problems = []
+    if verdict.ok:
+        problems.append("the gate passed the slowed hook")
+    elif not any("overhead" in r for r in verdict.reasons):
+        problems.append("only the backstop failed; the overhead limit passed the slowed hook")
+    if injected < 0.75 * delay_ms:
+        problems.append(
+            f"the slowed run measured {injected:.1f} ms over the signed run,"
+            f" less than 75% of the {delay_ms:g} ms injected"
+        )
+    return problems
+
+
 def measure(runs: int, warmup: int, delay_ms: float, root: Path) -> Samples:
     unsigned_root, signed_root = root / "unsigned", root / "signed"
     bare_env = _env(root / "bare", "none")
     samples = Samples([], [], [], [])
     for i in range(warmup + runs):
-        row = (
-            _run_once(unsigned_root, "none"),
-            _run_once(signed_root, None, delay_ms),
-            _time(_BARE, bare_env),
-            _time(_DEPENDENCY, bare_env),
-        )
+        unsigned = _run_once(unsigned_root, "none")
+        signed = _run_once(signed_root, None)
+        # Directly after the signed run, so (slowed - signed) pairs adjacent runs.
+        slowed = _run_once(signed_root, None, delay_ms) if delay_ms > 0 else None
+        bare = _time(_BARE, bare_env)
+        dependency = _time(_DEPENDENCY, bare_env)
         if i >= warmup:
-            samples.unsigned.append(row[0])
-            samples.signed.append(row[1])
-            samples.bare.append(row[2])
-            samples.dependency.append(row[3])
+            samples.unsigned.append(unsigned)
+            samples.signed.append(signed)
+            samples.bare.append(bare)
+            samples.dependency.append(dependency)
+            if slowed is not None:
+                samples.slowed.append(slowed)
     return samples
 
 
@@ -185,7 +218,8 @@ def main(argv: list[str] | None = None) -> int:
         "--inject-delay-ms",
         type=float,
         default=0.0,
-        help="busy-wait this long in every signed run (to check the gate fails a slower hook)",
+        help="also time a signed run that busy-waits this long, and gate it"
+        " (to check the gate fails a slower hook)",
     )
     parser.add_argument(
         "--expect-fail", action="store_true", help="exit 0 only if the gate fails"
@@ -201,15 +235,23 @@ def main(argv: list[str] | None = None) -> int:
         samples = measure(args.runs, args.warmup, args.inject_delay_ms, root)
         cold = [_run_once(root / f"cold-{i}", None) for i in range(args.cold_runs)]
 
+    slowed = args.inject_delay_ms > 0
+    gated = samples.with_slowed_hook() if slowed else samples
     verdict = evaluate(
-        samples, max_overhead_ms=args.max_overhead_ms, max_median_ms=args.max_median_ms
+        gated, max_overhead_ms=args.max_overhead_ms, max_median_ms=args.max_median_ms
     )
-    added = _paired(samples.signed, samples.unsigned)
+    added = _paired(gated.signed, gated.unsigned)
     print(f"rounds: {args.runs} timed, {args.warmup} warm-up discarded")
-    if args.inject_delay_ms:
-        print(f"injected delay: {args.inject_delay_ms:g} ms in every signed run")
     print(_line("unsigned", samples.unsigned))
     print(_line("signed", samples.signed))
+    injected = 0.0
+    if slowed:
+        injected = statistics.median(_paired(samples.slowed, samples.signed))
+        print(_line("slowed", samples.slowed))
+        print(
+            f"{'injected':<12} {args.inject_delay_ms:g} ms busy-wait, measured median"
+            f" {injected:.1f} ms (slowed - signed); the gate below is for the slowed hook"
+        )
     print(_line("bare python", samples.bare))
     print(_line("+ed25519", samples.dependency))
     print(
@@ -231,8 +273,9 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print("FAIL: " + "; ".join(verdict.reasons))
     if args.expect_fail:
-        if verdict.ok:
-            print("expected the gate to fail and it passed")
+        problems = check_slowed(verdict, injected, args.inject_delay_ms)
+        if problems:
+            print("self-check failed: " + "; ".join(problems))
             return 1
         print("gate failed as expected")
         return 0
