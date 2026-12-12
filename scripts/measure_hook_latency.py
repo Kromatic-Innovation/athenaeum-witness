@@ -29,12 +29,12 @@ So the gate has two limits:
   ``cryptography``. Set well above what slow CI runners measure.
 
 Exits 1 when either is exceeded. ``--inject-delay-ms`` adds a fifth run to
-each round, the signed hook busy-waiting that long first, and applies the gate
-to it in place of the signed run; it exists to show the gate fails a slower
-hook. ``--expect-fail`` inverts the exit status for that check, and also
-requires that the overhead limit is one of the limits exceeded and that the
-slowed run measured at least 75% of the injected delay over the signed run of
-the same round. CI injects 30 ms: on a noisy runner the median of (signed -
+each round, directly after the signed run: the signed hook busy-waiting that
+long first. The gate is applied to it in place of the signed run; it exists to
+show the gate fails a slower hook. ``--expect-fail`` inverts the exit status
+for that check, and also requires that the overhead limit is one of the limits
+exceeded and that the slowed run measured at least 75% of the injected delay
+over the signed run of the same round. CI injects 30 ms: on a noisy runner the median of (signed -
 unsigned) has moved by about 10 ms between jobs (athenaeum-witness#19), so a
 20 ms injection cleared the 10 ms limit by too little to fail every time. Not
 measured on Windows.
@@ -187,21 +187,19 @@ def measure(runs: int, warmup: int, delay_ms: float, root: Path) -> Samples:
     bare_env = _env(root / "bare", "none")
     samples = Samples([], [], [], [])
     for i in range(warmup + runs):
-        row = [
-            _run_once(unsigned_root, "none"),
-            _run_once(signed_root, None),
-            _time(_BARE, bare_env),
-            _time(_DEPENDENCY, bare_env),
-        ]
-        if delay_ms > 0:
-            row.append(_run_once(signed_root, None, delay_ms))
+        unsigned = _run_once(unsigned_root, "none")
+        signed = _run_once(signed_root, None)
+        # Directly after the signed run, so (slowed - signed) pairs adjacent runs.
+        slowed = _run_once(signed_root, None, delay_ms) if delay_ms > 0 else None
+        bare = _time(_BARE, bare_env)
+        dependency = _time(_DEPENDENCY, bare_env)
         if i >= warmup:
-            samples.unsigned.append(row[0])
-            samples.signed.append(row[1])
-            samples.bare.append(row[2])
-            samples.dependency.append(row[3])
-            if delay_ms > 0:
-                samples.slowed.append(row[4])
+            samples.unsigned.append(unsigned)
+            samples.signed.append(signed)
+            samples.bare.append(bare)
+            samples.dependency.append(dependency)
+            if slowed is not None:
+                samples.slowed.append(slowed)
     return samples
 
 
