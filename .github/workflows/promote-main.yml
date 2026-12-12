@@ -1,5 +1,7 @@
 name: Promote Main
 
+# This line exists so GitHub re-reads the file: it was never registered as a
+# workflow after the first commit, and a dispatch returned 404.
 # Generated from an organization template; do not hand-edit (the next sync overwrites it).
 
 on:
