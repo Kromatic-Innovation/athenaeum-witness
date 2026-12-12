@@ -1392,8 +1392,9 @@ def current_platform() -> str:
 
 def load_supported_tiers() -> list[dict[str, str]]:
     """The entries of ``SUPPORTED_TIERS.json``: ``{platform, tier, measurement}``,
-    each a pair with a recorded run, which ``measurement`` names. The shipped
-    entries cite CI jobs on GitHub-hosted runners, not physical machines."""
+    each a pair with a recorded run, which ``measurement`` names together with
+    where it ran: a CI job on GitHub-hosted runners, a physical machine, or a
+    container."""
     import json
     from importlib import resources
 

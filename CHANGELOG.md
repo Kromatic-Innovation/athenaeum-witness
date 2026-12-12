@@ -7,6 +7,18 @@ may change flags, on-disk formats and import paths.
 
 ## [Unreleased]
 
+### Added
+
+- The keychain tier is now in the support matrix on macOS (Keychain, a run on
+  a physical Mac) and on Linux (Secret Service, a run in a Debian 13 container
+  with `gnome-keyring`, not on a physical machine), so `keygen --tier keychain`
+  no longer needs `ATHENAEUM_WITNESS_ALLOW_UNVERIFIED_TIER=1` there. Each run
+  is written up under `docs/measurements/` and linked from its
+  `SUPPORTED_TIERS.json` entry. `scripts/measure_keychain_tier.py` records
+  such a run. Windows DPAPI and Windows CNG still have no recorded run.
+- The README's "Choosing a tier" section lists every platform and tier pair
+  with its status and where its run was recorded.
+
 ## [0.2.0] - 2026-12-10
 
 First public release. It ships the API of the `0.2.0rc1` release candidate
